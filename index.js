@@ -1,11 +1,3 @@
-// index.js
-// Discord.js v14 giveaway bot — shows 2x entries on the embed while tracking real entries under the hood.
-//
-// ENV (create a .env next to this file):
-//   DISCORD_TOKEN=your_bot_token
-//   CLIENT_ID=your_application_id
-//   GUILD_ID=optional_for_guild_commands   # recommended for testing
-//   STAFF_ROLE_ID=123456789012345678       # <— only this role (or admins if you enable the optional bypass) can /gstart
 
 import 'dotenv/config';
 import {
@@ -23,14 +15,11 @@ import {
   PermissionsBitField,
 } from 'discord.js';
 
-// --------------------------- Config ---------------------------
 const TOKEN = process.env.DISCORD_TOKEN;
 const CLIENT_ID = process.env.CLIENT_ID;
-const GUILD_ID = process.env.GUILD_ID; // If set, registers commands guild-scoped (faster)
+const GUILD_ID = process.env.GUILD_ID;r)
 const STAFF_ROLE_ID = process.env.STAFF_ROLE_ID;
 
-// Multiplier ONLY for what we *display*.
-const DISPLAY_MULTIPLIER = 2;
 
 // --------------------------- Utilities ------------------------
 function parseDuration(str) {
@@ -119,7 +108,6 @@ function buildEmbed({ prize, hostId, endsAt, entrantsCount }) {
       { name: 'Ends', value: formatEndsAt(endsAt), inline: true },
       { name: 'Entries', value: `${displayed.toLocaleString()}`, inline: true },
     )
-    .setFooter({ text: 'Displayed entries are shown x2; real entries decide the winner.' });
 }
 
 async function updateGiveawayMessage(message, data) {
@@ -173,7 +161,7 @@ async function endGiveaway(messageId, reason = 'Ended') {
 
 // --------------------------- Client Events -------------------
 client.once('ready', () => {
-  console.log(`✅ Logged in as ${client.user.tag}`);
+  console.log();
 });
 
 client.on('interactionCreate', async (interaction) => {
@@ -232,7 +220,7 @@ client.on('interactionCreate', async (interaction) => {
           timeout,
         });
 
-        return interaction.editReply(`✅ Giveaway started for **${prize}** — ends ${formatEndsAt(endsAt)}.\nMessage: ${msg.url}`);
+        return interaction.editReply(` Giveaway started for **${prize}** — ends ${formatEndsAt(endsAt)}.\nMessage: ${msg.url}`);
       }
 
       if (interaction.commandName === 'gend') {
@@ -257,10 +245,10 @@ client.on('interactionCreate', async (interaction) => {
         return interaction.editReply('⏹ Giveaway ended.');
       }
 
-      return; // end slash commands
+      return; 
     }
 
-    // ------------------ Buttons ------------------
+
     if (interaction.isButton()) {
       const [kind, messageId] = interaction.customId.split(':');
       const data = giveaways.get(messageId);
@@ -333,7 +321,6 @@ client.on('interactionCreate', async (interaction) => {
   }
 });
 
-// --------------------------- Boot ----------------------------
 (async () => {
   if (!TOKEN || !CLIENT_ID) {
     console.error('Missing DISCORD_TOKEN or CLIENT_ID in .env');
@@ -350,3 +337,4 @@ client.on('guildCreate', (guild) => {
 client.on('guildDelete', (guild) => {
   console.log(`[LEAVE] ${guild.name} (${guild.id})`);
 });
+
